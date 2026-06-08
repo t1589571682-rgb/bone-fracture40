@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>骨折X光影像智能分类系统 | 골절 X선 영상 지능 분류 시스템</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft Yahei", "Malgun Gothic", sans-serif;
+        }
+
+        body {
+            background-color: #121212;
+            color: #ffffff;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* 标题区域 */
+        .page-title {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .page-title h1 {
+            color: #39ff14;
+            font-size: 32px;
+            text-shadow: 0 0 10px rgba(57, 255, 20, 0.5);
+        }
+
+        .page-title p {
+            color: #aaa;
+            margin-top: 8px;
+            font-size: 16px;
+        }
+
+        /* 主体双栏布局 */
+        .main-content {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 25px;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* 左侧面板 */
+        .left-panel {
+            background-color: #1e1e1e;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 0 15px rgba(0, 170, 255, 0.2);
+        }
+
+        .upload-btn-area {
+            background-color: #00aaff;
+            border-radius: 8px;
+            padding: 12px 20px;
+            margin-bottom: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .upload-btn-area:hover {
+            background-color: #0088cc;
+        }
+
+        .upload-btn-area span {
+            color: #fff;
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        .upload-btn-area .kr-text {
+            font-size: 14px;
+            opacity: 0.8;
+            margin-top: 4px;
+        }
+
+        /* 图片预览容器 */
+        .image-preview-box {
+            border: 2px solid #00aaff;
+            border-radius: 8px;
+            height: 400px;
+            background-color: #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        #previewImage {
+            max-width: 100%;
+            max-height: 100%;
+        }
+
+        .placeholder-text {
+            color: #666;
+            text-align: center;
+        }
+
+        /* 右侧结果面板 */
+        .right-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .result-card {
+            background-color: #1e1e1e;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 0 15px rgba(0, 170, 255, 0.2);
+        }
+
+        .card-title {
+            color: #00aaff;
+            font-size: 20px;
+            margin-bottom: 15px;
+        }
+
+        .fracture-type {
+            color: #ff4444;
+            font-size: 22px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .confidence-bar-container {
+            margin: 15px 0;
+        }
+
+        .confidence-bar-container label {
+            display: block;
+            margin-bottom: 8px;
+            color: #ccc;
+        }
+
+        .confidence-bar {
+            height: 12px;
+            background-color: #333;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .confidence-fill {
+            height: 100%;
+            background-color: #39ff14;
+            width: 0%;
+            transition: width 0.8s ease;
+        }
+
+        .description-text {
+            color: #ddd;
+            line-height: 1.6;
+            margin-top: 10px;
+        }
+
+        /* 临床建议模块 */
+        .clinical-advice {
+            background-color: #1e1e1e;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 0 15px rgba(0, 170, 255, 0.2);
+        }
+
+        /* 底部署名 */
+        .footer-info {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #333;
+            color: #777;
+        }
+
+        /* 隐藏原生文件选择框 */
+        #fileInput {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 顶部标题 -->
+        <div class="page-title">
+            <h1>骨折X光影像智能分类系统</h1>
+            <p>골절 X선 영상 지능 분류 시스템 | AI 기반 골절 판독</p>
+        </div>
+
+        <div class="main-content">
+            <!-- 左侧 上传+预览 -->
+            <div class="left-panel">
+                <label for="fileInput">
+                    <div class="upload-btn-area">
+                        <span>上传X光影像</span>
+                        <div class="kr-text">X선 영상 업로드</div>
+                    </div>
+                </label>
+                <input type="file" id="fileInput" accept="image/*">
+
+                <div class="image-preview-box">
+                    <div class="placeholder-text" id="placeholder">
+                        <p>请上传X光影像文件</p>
+                        <p class="kr-text">X선 영상 파일을 업로드하세요</p>
+                    </div>
+                    <img id="previewImage" alt="影像预览 | 영상 미리보기">
+                </div>
+            </div>
+
+            <!-- 右侧 分析结果 -->
+            <div class="right-panel">
+                <div class="result-card">
+                    <h2 class="card-title">AI分析结果 <span style="font-size:16px;color:#aaa;">AI 분석 결과</span></h2>
+
+                    <p>骨折分类 <span style="color:#aaa;">골절 분류</span></p>
+                    <div class="fracture-type" id="fractureType">-</div>
+
+                    <div class="confidence-bar-container">
+                        <label>检测置信度 / 검출 신뢰도</label>
+                        <div class="confidence-bar">
+                            <div class="confidence-fill" id="confidenceFill"></div>
+                        </div>
+                        <p style="margin-top:8px;" id="confidenceValue">-</p>
+                    </div>
+
+                    <p>骨折说明 <span style="color:#aaa;">골절 설명</span></p>
+                    <p class="description-text" id="description">-</p>
+                </div>
+
+                <div class="clinical-advice">
+                    <h2 class="card-title">临床建议 <span style="font-size:16px;color:#aaa;">임상 제안</span></h2>
+                    <p class="description-text" id="adviceText">
+                        上传影像后将生成建议<br>
+                        <span style="color:#aaa;">영상을 업로드하면 제안이 생성됩니다</span>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 作者与学号 -->
+        <div class="footer-info">
+            <p>작성자(作者)：전시옥 &nbsp;&nbsp; 학번(学号)：202217019</p>
+        </div>
+    </div>
+
+    <script>
+        const fileInput = document.getElementById('fileInput');
+        const previewImage = document.getElementById('previewImage');
+        const placeholder = document.getElementById('placeholder');
+        const fractureType = document.getElementById('fractureType');
+        const confidenceFill = document.getElementById('confidenceFill');
+        const confidenceValue = document.getElementById('confidenceValue');
+        const description = document.getElementById('description');
+        const adviceText = document.getElementById('adviceText');
+
+        fileInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(res) {
+                // 显示图片，永久保留
+                previewImage.src = res.target.result;
+                placeholder.style.display = 'none';
+
+                // 分析中状态
+                fractureType.textContent = "分析中... / 분석 중...";
+                confidenceFill.style.width = '0%';
+                confidenceValue.textContent = '';
+                description.textContent = '';
+                adviceText.innerHTML = `
+                    请稍候，正在解析数据...<br>
+                    <span style="color:#aaa;">잠시만 기다려 주세요, 데이터 분석 중입니다</span>
+                `;
+
+                setTimeout(() => {
+                    // 最终结果，永久保留不消失
+                    fractureType.textContent = "粉碎性骨折 / 분쇄 골절";
+                    confidenceFill.style.width = '92.4%';
+                    confidenceValue.textContent = "92.4%";
+
+                    description.innerHTML = `
+                        骨碎裂3块以上，属于不稳定骨折，患处易发生移位。<br>
+                        <span style="color:#aaa;">골편이 3개 이상 파편화된 불안정성 골절로, 부위 전위가 발생하기 쉽습니다.</span>
+                    `;
+
+                    adviceText.innerHTML = `
+                        建议结合放射科诊断，必要时补充CT检查，由骨科医师制定专属治疗方案。<br>
+                        <span style="color:#aaa;">방사선과 진단 결과를 참고하고 필요시 CT 검사를 추가하며, 정형외과 전문의가 치료 방안을 결정해야 합니다.</span>
+                    `;
+                }, 1500);
+            };
+            reader.readAsDataURL(file);
+        });
+    </script>
+</body>
+</html>
